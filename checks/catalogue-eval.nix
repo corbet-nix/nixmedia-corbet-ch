@@ -26,10 +26,9 @@ let
 
   newPlugins = evalWith { plugins = [ "vlc-plugins-all" "libdvdcss" ]; };
   transcodeOnly = evalWith { transcode = [ "handbrake" ]; };
-  accelIntel = evalWith { accel = "intel"; };
-  accelAmd = evalWith { accel = "amd"; };
-  accelNvidia = evalWith { accel = "nvidia"; };
-  accelPlusPlayers = evalWith { players = [ "vlc" ]; accel = "intel"; };
+
+  allPlayers = evalWith { players = [ "vlc" "shortwave" ]; };
+  libraryOnly = evalWith { library = [ "easytag" ]; };
 
   has = list: item: lib.elem item list;
 
@@ -107,30 +106,22 @@ let
     "a name never in the transcode catalogue is rejected at eval time, not silently ignored" =
       (builtins.tryEval (builtins.deepSeq (evalWith { transcode = [ "ffmpeg" ]; }).transcode true)).success == false;
 
-    # ── accel: the hardware-keyed group ───────────────────────────────────────────────────
-    "accel = null (the default) selects nothing at all" =
-      (evalWith { }).accel == null && (evalWith { }).accelSelected == [ ] && (evalWith { }).graphicsPackages == [ ];
+    # ── players: the second entry (shortwave) ─────────────────────────────────────────────
+    "vlc and shortwave both resolve as players, no AUR" =
+      allPlayers.archPackages == [ "vlc" "shortwave" ] && allPlayers.aurPackages == [ ];
 
-    "accel = \"intel\" resolves its one package, on the arch list AND the graphics list" =
-      accelIntel.archPackages == [ "intel-media-driver" ]
-      && accelIntel.graphicsPackages == [ "intel-media-driver" ];
+    "shortwave has a nixpkgs equivalent -- nothing surfaces as unavailable on NixOS" =
+      allPlayers.unavailableOnNixos == [ ];
 
-    "accel = \"intel\" is deliberately absent from nixosPackages -- it must not reach environment.systemPackages" =
-      !(has accelIntel.nixosPackages "intel-media-driver");
+    # ── library: the new group ────────────────────────────────────────────────────────────
+    "easytag resolves as its own group, one entry, no AUR" =
+      libraryOnly.archPackages == [ "easytag" ] && libraryOnly.aurPackages == [ ];
 
-    "accel = \"amd\" is a correct, non-broken answer with ZERO packages -- not an unfilled cell" =
-      accelAmd.archPackages == [ ] && accelAmd.graphicsPackages == [ ] && accelAmd.accelSelected == [ ];
+    "easytag has a nixpkgs equivalent" =
+      libraryOnly.nixosPackages == [ "easytag" ] && libraryOnly.unavailableOnNixos == [ ];
 
-    "accel = \"nvidia\" is the same empty-but-correct shape as amd" =
-      accelNvidia.archPackages == [ ] && accelNvidia.graphicsPackages == [ ];
-
-    "an accel vendor outside the enum is rejected at eval time, not silently ignored" =
-      (builtins.tryEval (builtins.deepSeq (evalWith { accel = "matrox"; }).accel true)).success == false;
-
-    "players and a chosen accel vendor compose together -- vlc plus the vendor's driver, nothing lost either way" =
-      lib.sort builtins.lessThan accelPlusPlayers.archPackages == [ "intel-media-driver" "vlc" ]
-      && accelPlusPlayers.nixosPackages == [ "vlc" ]
-      && accelPlusPlayers.graphicsPackages == [ "intel-media-driver" ];
+    "a name never in the library catalogue is rejected at eval time, not silently ignored" =
+      (builtins.tryEval (builtins.deepSeq (evalWith { library = [ "picard" ]; }).library true)).success == false;
   };
 
   failed = lib.attrNames (lib.filterAttrs (_: passed: !passed) results);
