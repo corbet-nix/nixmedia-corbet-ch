@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 #
 # nixmedia — media consumption and format-shifting, declared: what a person plays in a window
 # (`players`), the GStreamer plugin/codec libraries (`plugins`) those players -- and any other

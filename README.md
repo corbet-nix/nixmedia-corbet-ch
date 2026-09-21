@@ -398,14 +398,14 @@ as the destination for anything this repo turns away, and neither is published y
 is decided even where the repo
 behind it is not yet public.
 
-[nixsh]: https://github.com/julian-corbet/nixsh-corbet-ch
-[nixdesktop]: https://github.com/julian-corbet/nixdesktop-corbet-ch
-[nixremote]: https://github.com/julian-corbet/nixremote-corbet-ch
-[nixgpu]: https://github.com/julian-corbet/nixgpu-corbet-ch
-[nixaudio]: https://github.com/julian-corbet/nixaudio-corbet-ch
-[nixdev]: https://github.com/julian-corbet/nixdev-corbet-ch
-[nixarch]: https://github.com/julian-corbet/nixarch-corbet-ch
+[nixsh]: https://github.com/corbet-nix/nixsh-corbet-ch
+[nixdesktop]: https://github.com/corbet-nix/nixdesktop-corbet-ch
+[nixremote]: https://github.com/corbet-nix/nixremote-corbet-ch
+[nixgpu]: https://github.com/corbet-nix/nixgpu-corbet-ch
+[nixaudio]: https://github.com/corbet-nix/nixaudio-corbet-ch
+[nixdev]: https://github.com/corbet-nix/nixdev-corbet-ch
+[nixarch]: https://github.com/corbet-nix/nixarch-corbet-ch
 
-## License
+## Licence
 
-MIT.
+Outbound licence is `MIT OR Apache-2.0`. See `LICENSE-MIT` and `LICENSE-APACHE`; every source file carries `SPDX-License-Identifier: MIT OR Apache-2.0`.

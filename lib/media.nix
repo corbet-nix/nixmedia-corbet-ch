@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 #
 # The media catalogue: consumption and format-shifting, never capture or authoring. A
 # terminal-shaped tool, no matter how media-adjacent it looks, is nixsh's problem now.

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 {
   description = "nixmedia — media consumption and format-shifting declared, class-wide: players (vlc, shortwave), the GStreamer/vlc plugin surface, transcode (handbrake), and library (easytag). Terminal-shaped tools (ffmpeg, mpv, cmus, yazi, chafa, timg, yt-dlp) moved to nixsh; not production (nixrecord), not streaming transport (nixremote, which owns sunshine/moonlight), and not hardware-keyed drivers (nixgpu, which owns VA-API)";
 
