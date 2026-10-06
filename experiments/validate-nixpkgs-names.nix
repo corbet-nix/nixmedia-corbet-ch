@@ -13,7 +13,9 @@
 # not be a package; only forcing the value tells you. This file exists in nixmedia for the same
 # reason it exists in nixfont — the mistake it catches is generic to any name→package table, not
 # specific to fonts.
-{ nixpkgs ? <nixpkgs> }:
+{
+  nixpkgs ? <nixpkgs>,
+}:
 let
   pkgs = import nixpkgs { config.allowUnfree = true; };
   lib = pkgs.lib;
@@ -24,15 +26,16 @@ let
   # (`accel`, removed -- see lib/media.nix's own header); detected structurally (an attrset
   # carrying a `packages` list is the nested shape) rather than by group name, so a future group
   # opened with either shape needs no change here.
-  entriesOfGroup = group:
-    lib.concatMap
-      (v: if v ? packages then v.packages else [ v ])
-      (lib.attrValues group);
+  entriesOfGroup =
+    group: lib.concatMap (v: if v ? packages then v.packages else [ v ]) (lib.attrValues group);
 
   all = lib.concatMap entriesOfGroup (lib.attrValues cat);
   named = lib.filter (t: t.nixpkgs != null) all;
-  resolves = t:
-    let path = lib.splitString "." t.nixpkgs; in
+  resolves =
+    t:
+    let
+      path = lib.splitString "." t.nixpkgs;
+    in
     lib.hasAttrByPath path pkgs
     && (builtins.tryEval (builtins.seq (lib.getAttrFromPath path pkgs) true)).success;
 in

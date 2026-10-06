@@ -21,11 +21,13 @@ let
   cfg = config.nixmedia;
   cat = import ../lib/media.nix { };
 
-  mkGroup = what: table: lib.mkOption {
-    type = lib.types.listOf (lib.types.enum (lib.attrNames table));
-    default = [ ];
-    description = "Which ${what}. Available: ${lib.concatStringsSep ", " (lib.attrNames table)}.";
-  };
+  mkGroup =
+    what: table:
+    lib.mkOption {
+      type = lib.types.listOf (lib.types.enum (lib.attrNames table));
+      default = [ ];
+      description = "Which ${what}. Available: ${lib.concatStringsSep ", " (lib.attrNames table)}.";
+    };
 
   selected = lib.flatten [
     (map (k: cat.players.${k}) cfg.players)
@@ -104,13 +106,13 @@ in
 
   config = {
     nixmedia.selected = selected;
-    nixmedia.archPackages =
-      lib.unique (map (t: t.arch) (lib.filter (t: !(t.aur or false)) selected));
-    nixmedia.aurPackages =
-      lib.unique (map (t: t.arch) (lib.filter (t: t.aur or false) selected));
-    nixmedia.nixosPackages =
-      lib.unique (map (t: t.nixpkgs) (lib.filter (t: t.nixpkgs != null) selected));
-    nixmedia.unavailableOnNixos =
-      lib.unique (map (t: t.arch) (lib.filter (t: t.nixpkgs == null) selected));
+    nixmedia.archPackages = lib.unique (map (t: t.arch) (lib.filter (t: !(t.aur or false)) selected));
+    nixmedia.aurPackages = lib.unique (map (t: t.arch) (lib.filter (t: t.aur or false) selected));
+    nixmedia.nixosPackages = lib.unique (
+      map (t: t.nixpkgs) (lib.filter (t: t.nixpkgs != null) selected)
+    );
+    nixmedia.unavailableOnNixos = lib.unique (
+      map (t: t.arch) (lib.filter (t: t.nixpkgs == null) selected)
+    );
   };
 }

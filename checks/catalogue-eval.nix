@@ -13,41 +13,66 @@
 # `nix flake check`'s pass/fail to one nixpkgs revision, when the whole point of shipping nixpkgs
 # ATTRIBUTE NAMES rather than derivations is that a consumer's own pin decides what they resolve
 # to (see modules/nixos.nix's own tryEval pass, which runs at the consumer's actual evaluation).
-{ pkgs, lib ? pkgs.lib }:
+{
+  pkgs,
+  lib ? pkgs.lib,
+}:
 let
-  evalWith = selection: (lib.evalModules {
-    modules = [ ../modules/nixmedia.nix { nixmedia = selection; } ];
-  }).config.nixmedia;
+  evalWith =
+    selection:
+    (lib.evalModules {
+      modules = [
+        ../modules/nixmedia.nix
+        { nixmedia = selection; }
+      ];
+    }).config.nixmedia;
 
   full = evalWith { players = [ "vlc" ]; };
 
-  allPlugins = [ "gst-plugins-base" "gst-plugins-good" "gst-plugins-bad" "gst-plugins-ugly" "gst-libav" "gst-plugin-pipewire" ];
+  allPlugins = [
+    "gst-plugins-base"
+    "gst-plugins-good"
+    "gst-plugins-bad"
+    "gst-plugins-ugly"
+    "gst-libav"
+    "gst-plugin-pipewire"
+  ];
   fullPlugins = evalWith { plugins = allPlugins; };
-  everything = evalWith { players = [ "vlc" ]; plugins = allPlugins; };
+  everything = evalWith {
+    players = [ "vlc" ];
+    plugins = allPlugins;
+  };
 
-  newPlugins = evalWith { plugins = [ "vlc-plugins-all" "libdvdcss" ]; };
+  newPlugins = evalWith {
+    plugins = [
+      "vlc-plugins-all"
+      "libdvdcss"
+    ];
+  };
   transcodeOnly = evalWith { transcode = [ "handbrake" ]; };
 
-  allPlayers = evalWith { players = [ "vlc" "shortwave" ]; };
+  allPlayers = evalWith {
+    players = [
+      "vlc"
+      "shortwave"
+    ];
+  };
   libraryOnly = evalWith { library = [ "easytag" ]; };
 
   has = list: item: lib.elem item list;
 
   results = {
-    "empty selection resolves to nothing selected" =
-      (evalWith { }).selected == [ ];
+    "empty selection resolves to nothing selected" = (evalWith { }).selected == [ ];
 
     "players alone resolves the one entry, no AUR" =
       full.archPackages == [ "vlc" ] && full.aurPackages == [ ];
 
-    "the players selection alone is one entry (1 players = 1 selected)" =
-      lib.length full.selected == 1;
+    "the players selection alone is one entry (1 players = 1 selected)" = lib.length full.selected == 1;
 
     "vlc has a nixpkgs equivalent -- nothing surfaces as unavailable on NixOS" =
       full.unavailableOnNixos == [ ];
 
-    "nixosPackages carries vlc's dotted nixpkgs name, and only that" =
-      full.nixosPackages == [ "vlc" ];
+    "nixosPackages carries vlc's dotted nixpkgs name, and only that" = full.nixosPackages == [ "vlc" ];
 
     "archPackages and aurPackages never share a name -- the pacman transaction footgun this split exists to avoid" =
       lib.intersectLists full.archPackages full.aurPackages == [ ];
@@ -56,10 +81,12 @@ let
       # `evalModules` is lazy -- `tryEval` alone only forces WHNF (the attrset exists), not the
       # type-checked VALUE inside it. `deepSeq` forces all the way through, which is what actually
       # runs the listOf-enum merge/check that rejects "cmus" now that `players` holds only vlc.
-      (builtins.tryEval (builtins.deepSeq (evalWith { players = [ "cmus" ]; }).players true)).success == false;
+      (builtins.tryEval (builtins.deepSeq (evalWith { players = [ "cmus" ]; }).players true)).success
+      == false;
 
     "a name that was dropped outright (zathura -- never moved, never re-added) is rejected the same way" =
-      (builtins.tryEval (builtins.deepSeq (evalWith { players = [ "zathura" ]; }).players true)).success == false;
+      (builtins.tryEval (builtins.deepSeq (evalWith { players = [ "zathura" ]; }).players true)).success
+      == false;
 
     # ── plugins: the GStreamer surface ────────────────────────────────────────────────────
     "all six plugins resolve, no AUR" =
@@ -72,8 +99,7 @@ let
       fullPlugins.unavailableOnNixos == [ "gst-plugin-pipewire" ];
 
     "the other five plugins DO have nixpkgs equivalents -- only pipewire's sink is null" =
-      lib.length fullPlugins.nixosPackages == 5
-      && !(has fullPlugins.nixosPackages "gst-plugin-pipewire");
+      lib.length fullPlugins.nixosPackages == 5 && !(has fullPlugins.nixosPackages "gst-plugin-pipewire");
 
     "nixosPackages carries the real gst_all_1 dotted attribute paths" =
       has fullPlugins.nixosPackages "gst_all_1.gst-plugins-base"
@@ -85,11 +111,16 @@ let
       && has everything.archPackages "gst-libav";
 
     "a name never in the plugins catalogue is rejected at eval time, not silently ignored" =
-      (builtins.tryEval (builtins.deepSeq (evalWith { plugins = [ "gst-plugins-ninja" ]; }).plugins true)).success == false;
+      (builtins.tryEval (builtins.deepSeq (evalWith { plugins = [ "gst-plugins-ninja" ]; }).plugins true))
+      .success == false;
 
     # ── plugins: the two proposed-and-now-declared entries ────────────────────────────────
     "vlc-plugins-all and libdvdcss both resolve, no AUR" =
-      newPlugins.archPackages == [ "vlc-plugins-all" "libdvdcss" ] && newPlugins.aurPackages == [ ];
+      newPlugins.archPackages == [
+        "vlc-plugins-all"
+        "libdvdcss"
+      ]
+      && newPlugins.aurPackages == [ ];
 
     "vlc-plugins-all has no nixpkgs equivalent -- surfaces as unavailable, not silently dropped" =
       newPlugins.unavailableOnNixos == [ "vlc-plugins-all" ];
@@ -105,11 +136,16 @@ let
       transcodeOnly.nixosPackages == [ "handbrake" ] && transcodeOnly.unavailableOnNixos == [ ];
 
     "a name never in the transcode catalogue is rejected at eval time, not silently ignored" =
-      (builtins.tryEval (builtins.deepSeq (evalWith { transcode = [ "ffmpeg" ]; }).transcode true)).success == false;
+      (builtins.tryEval (builtins.deepSeq (evalWith { transcode = [ "ffmpeg" ]; }).transcode true))
+      .success == false;
 
     # ── players: the second entry (shortwave) ─────────────────────────────────────────────
     "vlc and shortwave both resolve as players, no AUR" =
-      allPlayers.archPackages == [ "vlc" "shortwave" ] && allPlayers.aurPackages == [ ];
+      allPlayers.archPackages == [
+        "vlc"
+        "shortwave"
+      ]
+      && allPlayers.aurPackages == [ ];
 
     "shortwave has a nixpkgs equivalent -- nothing surfaces as unavailable on NixOS" =
       allPlayers.unavailableOnNixos == [ ];
@@ -122,13 +158,14 @@ let
       libraryOnly.nixosPackages == [ "easytag" ] && libraryOnly.unavailableOnNixos == [ ];
 
     "a name never in the library catalogue is rejected at eval time, not silently ignored" =
-      (builtins.tryEval (builtins.deepSeq (evalWith { library = [ "picard" ]; }).library true)).success == false;
+      (builtins.tryEval (builtins.deepSeq (evalWith { library = [ "picard" ]; }).library true)).success
+      == false;
   };
 
   failed = lib.attrNames (lib.filterAttrs (_: passed: !passed) results);
 in
-if failed == [ ]
-then pkgs.emptyFile
+if failed == [ ] then
+  pkgs.emptyFile
 else
   throw ''
     nixmedia: catalogue-eval check failed. Failing assertions:

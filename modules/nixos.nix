@@ -11,7 +11,12 @@
 # than code, and a single stale mapping in it should not be able to take a host down. See
 # experiments/validate-nixpkgs-names.nix's own header for the concrete rename this exists to
 # catch (nixfont's own noto-fonts-emoji/noto-fonts-extra incident, 2026-08-03).
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.nixmedia;
 
@@ -22,26 +27,29 @@ let
   # Arch; that distinction means nothing on NixOS, which has no AUR at all).
   named = lib.filter (t: t.nixpkgs != null) cfg.selected;
 
-  evaluated = map
-    (t: {
-      inherit t;
-      try = builtins.tryEval (builtins.seq (lib.getAttrFromPath (lib.splitString "." t.nixpkgs) pkgs) true);
-    })
-    named;
+  evaluated = map (t: {
+    inherit t;
+    try = builtins.tryEval (
+      builtins.seq (lib.getAttrFromPath (lib.splitString "." t.nixpkgs) pkgs) true
+    );
+  }) named;
   installable = map (r: r.t) (lib.filter (r: r.try.success) evaluated);
-  staleMappings = map
-    (r: "nixmedia: nixpkgs attribute \"${r.t.nixpkgs}\" (catalogue arch name \"${r.t.arch}\") no longer resolves -- lib/media.nix's mapping is stale, most likely a nixpkgs rename")
-    (lib.filter (r: !r.try.success) evaluated);
+  staleMappings = map (
+    r:
+    "nixmedia: nixpkgs attribute \"${r.t.nixpkgs}\" (catalogue arch name \"${r.t.arch}\") no longer resolves -- lib/media.nix's mapping is stale, most likely a nixpkgs rename"
+  ) (lib.filter (r: !r.try.success) evaluated);
 in
 {
   imports = [ ./nixmedia.nix ];
   config = {
-    environment.systemPackages =
-      lib.unique (map (t: lib.getAttrFromPath (lib.splitString "." t.nixpkgs) pkgs) installable);
+    environment.systemPackages = lib.unique (
+      map (t: lib.getAttrFromPath (lib.splitString "." t.nixpkgs) pkgs) installable
+    );
 
     warnings =
-      lib.optional (cfg.unavailableOnNixos != [ ])
-        "nixmedia: no nixpkgs equivalent for: ${lib.concatStringsSep ", " cfg.unavailableOnNixos}"
+      lib.optional (
+        cfg.unavailableOnNixos != [ ]
+      ) "nixmedia: no nixpkgs equivalent for: ${lib.concatStringsSep ", " cfg.unavailableOnNixos}"
       ++ staleMappings;
   };
 }
