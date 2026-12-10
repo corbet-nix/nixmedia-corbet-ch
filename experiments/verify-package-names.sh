@@ -6,10 +6,10 @@
 # half — experiments/validate-nixpkgs-names.nix is the machine-checkable half for the nixpkgs
 # side alone (wire it into CI; this script is for re-running the FULL verification by hand after
 # touching lib/media.nix, the way it was actually done to build this catalogue in the first
-# place, 2026-08-03, against a live CachyOS host's pacman and a pinned nixpkgs rev).
+# place, against a CachyOS host's pacman and a pinned nixpkgs rev).
 #
 # Usage: ./experiments/verify-package-names.sh [nixpkgs-rev]
-#   Defaults to the rev infra's own flake.lock had pinned when this catalogue was built.
+#   Defaults to the nixpkgs rev that was pinned when this catalogue was built.
 set -euo pipefail
 rev="${1:-1d4e0f865d68258aada31e68e6d79c8c463f3b34}"
 cd "$(dirname "${BASH_SOURCE[0]}")/.."

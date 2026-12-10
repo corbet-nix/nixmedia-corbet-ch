@@ -9,7 +9,7 @@
 # `noto-fonts-emoji`/`noto-fonts-extra` to `throw "... renamed to ..."` on 2025-10-27, and the OLD
 # name stayed present as an attribute (the throw IS the value) — so an existence-only check said
 # "resolves" right up until the NixOS backend actually built `fonts.packages` and hit the throw for
-# real (caught 2026-08-03 against a post-rename pin). A `mkOption`/attrset key can exist and still
+# real (caught against a post-rename pin). A `mkOption`/attrset key can exist and still
 # not be a package; only forcing the value tells you. This file exists in nixmedia for the same
 # reason it exists in nixfont — the mistake it catches is generic to any name→package table, not
 # specific to fonts.

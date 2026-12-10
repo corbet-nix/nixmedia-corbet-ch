@@ -149,17 +149,17 @@
 # Every (arch, nixpkgs) pair below was verified against a REAL system, not guessed: `pacman -Si
 # <name>` against a live CachyOS box for the Arch side, and `nix eval` -- forcing the value, not
 # `hasAttrByPath` alone (see experiments/validate-nixpkgs-names.nix's own header for the exact
-# class of rename that check alone would miss) -- against the nixpkgs revision infra's own
-# flake.lock had pinned at the time (1d4e0f865d68258aada31e68e6d79c8c463f3b34) for the nixpkgs
-# side. The one deliberate exception is gst-plugin-pipewire's `nixpkgs = null` -- not unverified,
-# verified ABSENT, for the reason given above.
+# class of rename that check alone would miss) -- against a pinned nixpkgs revision
+# (1d4e0f865d68258aada31e68e6d79c8c463f3b34) for the nixpkgs side. The one deliberate exception
+# is gst-plugin-pipewire's `nixpkgs = null` -- not unverified, verified ABSENT, for the reason
+# given above.
 #
-# `vlc-plugins-all`, `libdvdcss` and `handbrake` were verified live the same way, 2026-08-07,
-# against this flake's OWN pinned nixpkgs revision (a5cbcfe954791221bfffe2307f7d1a1bf61a871e --
-# see flake.lock): `pacman -Si` for all three Arch names, and a force-evaluating `nix eval` for the
+# `vlc-plugins-all`, `libdvdcss` and `handbrake` were verified the same way, against this
+# flake's OWN pinned nixpkgs revision (a5cbcfe954791221bfffe2307f7d1a1bf61a871e -- see
+# flake.lock): `pacman -Si` for all three Arch names, and a force-evaluating `nix eval` for the
 # two real nixpkgs attributes plus `vlc-plugins-all`'s verified-ABSENT one.
 #
-# `shortwave` and `easytag` were verified live the same way and the same day, against the same
+# `shortwave` and `easytag` were verified the same way, against the same
 # pinned revision: `pacman -Si` for both Arch names (both official-repo, `extra`), and a
 # force-evaluating `nix eval` for both nixpkgs attributes -- both present this time, no `nixpkgs =
 # null` needed for either. `meta.homepage` was cross-checked against pacman's own `URL` field for

@@ -10,7 +10,7 @@
 # evaluation into a skip + a warning: lib/media.nix is a data table, edited far less carefully
 # than code, and a single stale mapping in it should not be able to take a host down. See
 # experiments/validate-nixpkgs-names.nix's own header for the concrete rename this exists to
-# catch (nixfont's own noto-fonts-emoji/noto-fonts-extra incident, 2026-08-03).
+# catch (nixfont's noto-fonts-emoji/noto-fonts-extra rename).
 {
   config,
   lib,
